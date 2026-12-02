@@ -1,0 +1,60 @@
+const { contextBridge, ipcRenderer } = require("electron");
+const methods = [
+  "state",
+  "demoWorkspace",
+  "setAppIcon",
+  "setCloseMode",
+  "fullscreen",
+  "search",
+  "create",
+  "update",
+  "timer",
+  "result",
+  "version",
+  "mergeTag",
+  "checkpoint",
+  "revision",
+  "history",
+  "restoreRevision",
+  "trash",
+  "untrash",
+  "purge",
+  "link",
+  "setEvidence",
+  "unlink",
+  "dismiss",
+  "primary",
+  "position",
+  "toggle",
+  "pref",
+  "choosePapers",
+  "previewPaper",
+  "importPaper",
+  "structuredPaper",
+  "copyGuideText",
+  "attachment",
+  "readFile",
+  "exportFile",
+  "print",
+  "openExport",
+  "backup",
+  "restore",
+  "workspace",
+  "directory",
+  "discovery",
+  "external",
+  "notify",
+];
+contextBridge.exposeInMainWorld(
+  "workbench",
+  { onDesktopChange(listener) {
+      const change = () => listener();
+      ipcRenderer.on("wb:desktop-changed", change);
+      return () => ipcRenderer.removeListener("wb:desktop-changed", change);
+    }, ...Object.fromEntries(
+    methods.map((name) => [
+      name,
+      (arg) => ipcRenderer.invoke("wb:" + name, arg),
+    ]),
+  ) },
+);
